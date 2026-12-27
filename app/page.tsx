@@ -37,6 +37,28 @@ export default function Home() {
     return next;
   });
 
+  const submitOrder = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const orderLines = products
+      .filter(p => cart[p.id])
+      .map(p => `• ${p.name} × ${cart[p.id]} = ${money(p.price * cart[p.id])}`);
+    const message = [
+      "طلب تجريبي جديد من متجر ليان",
+      "",
+      `الاسم: ${customer.name}`,
+      `هاتف الزبون: ${customer.phone}`,
+      `عنوان التوصيل: ${customer.address}`,
+      `طريقة الدفع: ${customer.payment}`,
+      "",
+      "المنتجات:",
+      ...orderLines,
+      "",
+      `المجموع: ${money(total)}`,
+      "ملاحظة: هذا طلب تجريبي من الموقع."
+    ].join("\\n");
+    window.location.href = `https://wa.me/9647718179958?text=${encodeURIComponent(message)}`;
+  };
+
   return <main>
     <div className="topline">توصيل داخل بغداد • تسوّق براحتك من متجر ليان</div>
     <header className="header">
@@ -61,7 +83,7 @@ export default function Home() {
     <section className="benefits">
       <div><Truck/><span><b>توصيل داخل بغداد</b><small>إلى عنوانك</small></span></div>
       <div><ShieldCheck/><span><b>تسوّق مطمئن</b><small>تفاصيل واضحة للطلب</small></span></div>
-      <div><ShoppingBag/><span><b>خيارات دفع</b><small>عند الاستلام أو إلكترونياً</small></span></div>
+      <div><ShoppingBag/><span><b>خيارات الدفع</b><small>الدفع عند الاستلام</small></span></div>
     </section>
 
     <section className="products-section" id="products">
@@ -86,13 +108,13 @@ export default function Home() {
         {count === 0 ? <p className="empty">السلة فارغة حالياً. أضف منتجات تعجبك ♡</p> : products.filter(p => cart[p.id]).map(p => <div className="cart-row" key={p.id}><span className="cart-emoji">{p.emoji}</span><div className="cart-detail"><b>{p.name}</b><small>{money(p.price)}</small><div className="qty"><button onClick={() => changeQty(p.id,-1)}><Minus size={14}/></button><span>{cart[p.id]}</span><button onClick={() => changeQty(p.id,1)}><Plus size={14}/></button></div></div><button className="delete" onClick={() => setCart(old => ({...old,[p.id]:0}))}><Trash2 size={17}/></button></div>)}
         <div className="total"><span>المجموع</span><b>{money(total)}</b></div>
         <button className="primary full" disabled={!count} onClick={() => setCheckout(true)}>متابعة إتمام الطلب</button>
-      </> : <form className="checkout-form" onSubmit={e => {e.preventDefault(); alert("هذه نسخة تجريبية. ربط إرسال الطلبات وقاعدة البيانات سيكون في المرحلة التالية.");}}>
+      </> : <form className="checkout-form" onSubmit={submitOrder}>
         <label>الاسم الكامل<input required value={customer.name} onChange={e => setCustomer({...customer,name:e.target.value})} placeholder="اسمك"/></label>
         <label>رقم الهاتف<input required type="tel" value={customer.phone} onChange={e => setCustomer({...customer,phone:e.target.value})} placeholder="07xxxxxxxxx"/></label>
         <label>عنوان التوصيل داخل بغداد<textarea required value={customer.address} onChange={e => setCustomer({...customer,address:e.target.value})} placeholder="المنطقة، المحلة، أقرب نقطة دالة"/></label>
-        <label>طريقة الدفع<select value={customer.payment} onChange={e => setCustomer({...customer,payment:e.target.value})}><option>الدفع عند الاستلام</option><option>الدفع الإلكتروني (يُفعّل بعد ربط بوابة الدفع)</option></select></label>
+        <label>طريقة الدفع<select value={customer.payment} onChange={e => setCustomer({...customer,payment:e.target.value})}><option>الدفع عند الاستلام</option><option>الدفع الإلكتروني (غير متاح في النسخة التجريبية)</option></select></label>
         <div className="total"><span>المجموع قبل أجور التوصيل</span><b>{money(total)}</b></div>
-        <button className="primary full" type="submit">تأكيد الطلب التجريبي</button>
+        <button className="primary full" type="submit">إرسال الطلب عبر WhatsApp</button>
         <button className="back" type="button" onClick={() => setCheckout(false)}>العودة للسلة</button>
       </form>}
     </aside></div>}
