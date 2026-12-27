@@ -1,0 +1,100 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Search, ShoppingBag, Truck, ShieldCheck, Menu, X, Plus, Minus, Trash2, ArrowLeft } from "lucide-react";
+
+type Product = { id: number; name: string; category: string; price: number; emoji: string; tag?: string };
+const products: Product[] = [
+  { id: 1, name: "دفتر ملاحظات ملون", category: "قرطاسية", price: 2500, emoji: "📒", tag: "الأكثر طلباً" },
+  { id: 2, name: "مجموعة أقلام تلوين", category: "قرطاسية", price: 4500, emoji: "🖍️" },
+  { id: 3, name: "حقيبة أدوات مدرسية", category: "قرطاسية", price: 8500, emoji: "🎒", tag: "جديد" },
+  { id: 4, name: "مكعبات تركيب للأطفال", category: "ألعاب أطفال", price: 12000, emoji: "🧱" },
+  { id: 5, name: "دمية دب لطيفة", category: "ألعاب أطفال", price: 9000, emoji: "🧸" },
+  { id: 6, name: "سيارة أطفال", category: "ألعاب أطفال", price: 7000, emoji: "🚗" },
+  { id: 7, name: "بالونات ملونة", category: "مستلزمات مناسبات", price: 3000, emoji: "🎈" },
+  { id: 8, name: "زينة عيد ميلاد", category: "مستلزمات مناسبات", price: 6500, emoji: "🎉" },
+];
+
+const money = (n: number) => new Intl.NumberFormat("ar-IQ").format(n) + " د.ع";
+
+export default function Home() {
+  const [category, setCategory] = useState("الكل");
+  const [query, setQuery] = useState("");
+  const [cart, setCart] = useState<Record<number, number>>({});
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [checkout, setCheckout] = useState(false);
+  const [customer, setCustomer] = useState({ name: "", phone: "", address: "", payment: "الدفع عند الاستلام" });
+
+  const visible = useMemo(() => products.filter(p =>
+    (category === "الكل" || p.category === category) && p.name.includes(query.trim())
+  ), [category, query]);
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] || 0), 0);
+  const changeQty = (id: number, delta: number) => setCart(old => {
+    const next = { ...old, [id]: Math.max(0, (old[id] || 0) + delta) };
+    if (!next[id]) delete next[id];
+    return next;
+  });
+
+  return <main>
+    <div className="topline">توصيل داخل بغداد • تسوّق براحتك من متجر ليان</div>
+    <header className="header">
+      <button className="icon-btn mobile-only" aria-label="القائمة" onClick={() => setMobileMenu(!mobileMenu)}>{mobileMenu ? <X/> : <Menu/>}</button>
+      <a className="brand" href="#"><span className="brand-mark">ل</span><span><b>متجر ليان</b><small>كل ما يحتاجه الصغار والمدرسة</small></span></a>
+      <nav className={mobileMenu ? "nav show" : "nav"}>
+        {["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "nav-active" : ""} onClick={() => {setCategory(c); setMobileMenu(false);}}>{c}</button>)}
+      </nav>
+      <button className="cart-button" onClick={() => setCartOpen(true)}><ShoppingBag size={19}/> <span>السلة</span><b>{count}</b></button>
+    </header>
+
+    <section className="hero">
+      <div className="hero-copy">
+        <span className="eyebrow">أهلاً بك في عالم ليان</span>
+        <h1>أشياء صغيرة،<br/><em>فرحة كبيرة.</em></h1>
+        <p>قرطاسية تحبّبك بالدراسة، ألعاب ترسم الابتسامة، وتفاصيل جميلة لكل مناسبة.</p>
+        <button className="primary" onClick={() => document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>تسوّق الآن <ArrowLeft size={18}/></button>
+      </div>
+      <div className="hero-art"><div className="sun"></div><div className="float f1">✏️</div><div className="float f2">🧸</div><div className="float f3">🎈</div><div className="hero-note"><span>♡</span><b>اختيارات<br/>تفرّح القلب</b></div></div>
+    </section>
+
+    <section className="benefits">
+      <div><Truck/><span><b>توصيل داخل بغداد</b><small>إلى عنوانك</small></span></div>
+      <div><ShieldCheck/><span><b>تسوّق مطمئن</b><small>تفاصيل واضحة للطلب</small></span></div>
+      <div><ShoppingBag/><span><b>خيارات دفع</b><small>عند الاستلام أو إلكترونياً</small></span></div>
+    </section>
+
+    <section className="products-section" id="products">
+      <div className="section-head"><div><span className="eyebrow">اختياراتنا</span><h2>تسوّق حسب ذوقك</h2></div>
+        <label className="search"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث عن منتج..."/></label>
+      </div>
+      <div className="filters">{["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "selected" : ""} onClick={() => setCategory(c)}>{c}</button>)}</div>
+      <div className="product-grid">
+        {visible.map(p => <article className="product-card" key={p.id}>
+          <div className={"product-art art-" + p.id}>{p.tag && <span className="tag">{p.tag}</span>}<span>{p.emoji}</span></div>
+          <div className="product-info"><small>{p.category}</small><h3>{p.name}</h3><div className="product-bottom"><b>{money(p.price)}</b><button aria-label={"إضافة " + p.name} onClick={() => changeQty(p.id, 1)}><Plus size={18}/></button></div></div>
+        </article>)}
+        {visible.length === 0 && <p className="empty">ما لقينا منتجات تطابق بحثك.</p>}
+      </div>
+    </section>
+
+    <footer><div className="footer-brand">متجر ليان <span>♡</span></div><p>اختيارات لطيفة للمدرسة واللعب والمناسبات.</p><small>© {new Date().getFullYear()} متجر ليان — بغداد، العراق</small></footer>
+
+    {cartOpen && <div className="overlay" onClick={() => setCartOpen(false)}><aside className="drawer" onClick={e => e.stopPropagation()}>
+      <div className="drawer-head"><h2>{checkout ? "إتمام الطلب" : "سلة التسوق"}</h2><button className="icon-btn" onClick={() => {setCartOpen(false);setCheckout(false);}}><X/></button></div>
+      {!checkout ? <>
+        {count === 0 ? <p className="empty">السلة فارغة حالياً. أضف منتجات تعجبك ♡</p> : products.filter(p => cart[p.id]).map(p => <div className="cart-row" key={p.id}><span className="cart-emoji">{p.emoji}</span><div className="cart-detail"><b>{p.name}</b><small>{money(p.price)}</small><div className="qty"><button onClick={() => changeQty(p.id,-1)}><Minus size={14}/></button><span>{cart[p.id]}</span><button onClick={() => changeQty(p.id,1)}><Plus size={14}/></button></div></div><button className="delete" onClick={() => setCart(old => ({...old,[p.id]:0}))}><Trash2 size={17}/></button></div>)}
+        <div className="total"><span>المجموع</span><b>{money(total)}</b></div>
+        <button className="primary full" disabled={!count} onClick={() => setCheckout(true)}>متابعة إتمام الطلب</button>
+      </> : <form className="checkout-form" onSubmit={e => {e.preventDefault(); alert("هذه نسخة تجريبية. ربط إرسال الطلبات وقاعدة البيانات سيكون في المرحلة التالية.");}}>
+        <label>الاسم الكامل<input required value={customer.name} onChange={e => setCustomer({...customer,name:e.target.value})} placeholder="اسمك"/></label>
+        <label>رقم الهاتف<input required type="tel" value={customer.phone} onChange={e => setCustomer({...customer,phone:e.target.value})} placeholder="07xxxxxxxxx"/></label>
+        <label>عنوان التوصيل داخل بغداد<textarea required value={customer.address} onChange={e => setCustomer({...customer,address:e.target.value})} placeholder="المنطقة، المحلة، أقرب نقطة دالة"/></label>
+        <label>طريقة الدفع<select value={customer.payment} onChange={e => setCustomer({...customer,payment:e.target.value})}><option>الدفع عند الاستلام</option><option>الدفع الإلكتروني (يُفعّل بعد ربط بوابة الدفع)</option></select></label>
+        <div className="total"><span>المجموع قبل أجور التوصيل</span><b>{money(total)}</b></div>
+        <button className="primary full" type="submit">تأكيد الطلب التجريبي</button>
+        <button className="back" type="button" onClick={() => setCheckout(false)}>العودة للسلة</button>
+      </form>}
+    </aside></div>}
+  </main>;
+}
