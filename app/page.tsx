@@ -55,7 +55,7 @@ export default function Home() {
       "",
       `المجموع: ${money(total)}`,
       "ملاحظة: هذا طلب تجريبي من الموقع."
-    ].join("\\n");
+    ].join("\n");
     window.location.href = `https://wa.me/9647718179958?text=${encodeURIComponent(message)}`;
   };
 
