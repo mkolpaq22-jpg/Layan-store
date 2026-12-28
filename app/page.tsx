@@ -20,6 +20,7 @@ const money = (n: number) => new Intl.NumberFormat("ar-IQ").format(n) + " د.ع"
 export default function Home() {
   const [category, setCategory] = useState("الكل");
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("recommended");
   const [cart, setCart] = useState<Record<number, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
@@ -27,9 +28,14 @@ export default function Home() {
   const [checkout, setCheckout] = useState(false);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", payment: "الدفع عند الاستلام" });
 
-  const visible = useMemo(() => products.filter(p =>
-    (category === "الكل" || p.category === category) && p.name.includes(query.trim())
-  ), [category, query]);
+  const visible = useMemo(() => {
+    const filtered = products.filter(p =>
+      (category === "الكل" || p.category === category) && p.name.includes(query.trim())
+    );
+    if (sort === "price-low") return [...filtered].sort((a, b) => a.price - b.price);
+    if (sort === "price-high") return [...filtered].sort((a, b) => b.price - a.price);
+    return filtered;
+  }, [category, query, sort]);
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   const total = products.reduce((sum, p) => sum + p.price * (cart[p.id] || 0), 0);
   const changeQty = (id: number, delta: number) => setCart(old => {
@@ -85,7 +91,7 @@ export default function Home() {
       <div className="section-head"><div><span className="eyebrow">تصفح منتجاتنا</span><h2>منتجات مختارة لك</h2></div>
         <label className="search"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث عن منتج..."/></label>
       </div>
-      <div className="catalog-toolbar"><span>عرض <b>{visible.length}</b> منتجات</span><label>ترتيب حسب <select defaultValue="recommended"><option value="recommended">الأكثر ملاءمة</option><option value="price-low">السعر: الأقل أولاً</option><option value="price-high">السعر: الأعلى أولاً</option></select></label></div><div className="filters">{["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "selected" : ""} onClick={() => setCategory(c)}>{c}</button>)}</div>
+      <div className="catalog-toolbar"><span>عرض <b>{visible.length}</b> منتجات</span><label>ترتيب حسب <select value={sort} onChange={e => setSort(e.target.value)}><option value="recommended">الأكثر ملاءمة</option><option value="price-low">السعر: الأقل أولاً</option><option value="price-high">السعر: الأعلى أولاً</option></select></label></div><div className="filters">{["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "selected" : ""} onClick={() => setCategory(c)}>{c}</button>)}</div>
       <div className="product-grid">
         {visible.map(p => <article className="product-card" key={p.id} onClick={() => setSelectedProduct(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setSelectedProduct(p); }}>
           <div className={"product-art art-" + p.id}>{p.tag && <span className="tag">{p.tag}</span>}<img src={p.image} alt={p.name} loading="lazy"/></div>
