@@ -22,6 +22,7 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<Record<number, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const [checkout, setCheckout] = useState(false);
   const [customer, setCustomer] = useState({ name: "", phone: "", address: "", payment: "الدفع عند الاستلام" });
@@ -92,15 +93,17 @@ export default function Home() {
       </div>
       <div className="filters">{["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "selected" : ""} onClick={() => setCategory(c)}>{c}</button>)}</div>
       <div className="product-grid">
-        {visible.map(p => <article className="product-card" key={p.id}>
+        {visible.map(p => <article className="product-card" key={p.id} onClick={() => setSelectedProduct(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setSelectedProduct(p); }}>
           <div className={"product-art art-" + p.id}>{p.tag && <span className="tag">{p.tag}</span>}<span>{p.emoji}</span></div>
-          <div className="product-info"><small>{p.category}</small><h3>{p.name}</h3><div className="product-bottom"><b>{money(p.price)}</b><button aria-label={"إضافة " + p.name} onClick={() => changeQty(p.id, 1)}><Plus size={18}/></button></div></div>
+          <div className="product-info"><small>{p.category}</small><h3>{p.name}</h3><div className="product-bottom"><b>{money(p.price)}</b><button aria-label={"إضافة " + p.name} onClick={e => { e.stopPropagation(); changeQty(p.id, 1); }}><Plus size={18}/></button></div></div>
         </article>)}
         {visible.length === 0 && <p className="empty">ما لقينا منتجات تطابق بحثك.</p>}
       </div>
     </section>
 
     <footer><div className="footer-brand">متجر ليان <span>♡</span></div><p>اختيارات لطيفة للمدرسة واللعب والمناسبات.</p><small>© {new Date().getFullYear()} متجر ليان — بغداد، العراق</small></footer>
+
+    {selectedProduct && <div className="overlay detail-overlay" onClick={() => setSelectedProduct(null)}><section className="product-modal" onClick={e => e.stopPropagation()}><button className="icon-btn modal-close" onClick={() => setSelectedProduct(null)} aria-label="إغلاق"><X/></button><div className={"modal-art art-" + selectedProduct.id}>{selectedProduct.emoji}</div><div className="modal-copy"><span className="eyebrow">{selectedProduct.category}</span><h2>{selectedProduct.name}</h2><p>اختيار لطيف من متجر ليان، مناسب للاستخدام اليومي ويضيف لمسة جميلة ليومك.</p><strong>{money(selectedProduct.price)}</strong><button className="primary full" onClick={() => { changeQty(selectedProduct.id, 1); setSelectedProduct(null); }}>إضافة إلى السلة <ShoppingBag size={17}/></button></div></section></div>}
 
     {cartOpen && <div className="overlay" onClick={() => setCartOpen(false)}><aside className="drawer" onClick={e => e.stopPropagation()}>
       <div className="drawer-head"><h2>{checkout ? "إتمام الطلب" : "سلة التسوق"}</h2><button className="icon-btn" onClick={() => {setCartOpen(false);setCheckout(false);}}><X/></button></div>
