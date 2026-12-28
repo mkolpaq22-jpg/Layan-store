@@ -71,27 +71,21 @@ export default function Home() {
       <button className="cart-button" onClick={() => setCartOpen(true)}><ShoppingBag size={19}/> <span>السلة</span><b>{count}</b></button>
     </header>
 
-    <section className="hero">
-      <div className="hero-copy">
-        <span className="eyebrow">أهلاً بك في عالم ليان</span>
-        <h1>أشياء صغيرة،<br/><em>فرحة كبيرة.</em></h1>
-        <p>قرطاسية تحبّبك بالدراسة، ألعاب ترسم الابتسامة، وتفاصيل جميلة لكل مناسبة.</p>
-        <button className="primary" onClick={() => document.getElementById("products")?.scrollIntoView({behavior:"smooth"})}>تسوّق الآن <ArrowLeft size={18}/></button>
-      </div>
-      <div className="hero-art"><div className="hero-photo"><img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&q=90" alt="أدوات فنية وقرطاسية ملونة"/></div><div className="hero-sticker sticker-one">اختاري<br/>لونك المفضل</div><div className="hero-sticker sticker-two">تفاصيل<br/>تصنع الفرح ✦</div></div>
+    <div className="breadcrumbs"><span>الرئيسية</span><b>/</b><span>التسوق</span><b>/</b><strong>القرطاسية والألعاب</strong></div>
+    <section className="category-banner">
+      <div className="category-banner-copy"><span className="eyebrow">Layan Store · اختيارات يومية</span><h1>كل احتياجاتك<br/><em>بمكان واحد</em></h1><p>اكتشف القرطاسية، ألعاب الأطفال ومستلزمات المناسبات بأسعار واضحة وتجربة تسوق سهلة.</p></div>
+      <div className="category-banner-art"><img src="https://images.unsplash.com/photo-1455390582262-044c94d277a8?w=1000&q=85" alt="قرطاسية وأدوات كتابة"/></div>
+      <div className="banner-label">تسوّق واختار اللي تحبه ✦</div>
     </section>
-
-    <section className="benefits">
-      <div><Truck/><span><b>توصيل داخل بغداد</b><small>إلى عنوانك</small></span></div>
-      <div><ShieldCheck/><span><b>تسوّق مطمئن</b><small>تفاصيل واضحة للطلب</small></span></div>
-      <div><ShoppingBag/><span><b>خيارات الدفع</b><small>الدفع عند الاستلام</small></span></div>
+    <section className="quick-categories">
+      {["الكل","قرطاسية","ألعاب أطفال","مستلزمات مناسبات"].map((c,i)=><button key={c} onClick={()=>setCategory(c)} className={category===c?"quick-category active":"quick-category"}><span className={"quick-icon qi-"+i}>{["✦","✎","♧","♡"][i]}</span><b>{c}</b><small>{i===0?"كل المنتجات": "تصفح المجموعة"}</small></button>)}
     </section>
 
     <section className="products-section" id="products">
-      <div className="section-head"><div><span className="eyebrow">اختياراتنا</span><h2>تسوّق حسب ذوقك</h2></div>
+      <div className="section-head"><div><span className="eyebrow">تصفح منتجاتنا</span><h2>منتجات مختارة لك</h2></div>
         <label className="search"><Search size={18}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="ابحث عن منتج..."/></label>
       </div>
-      <div className="filters">{["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "selected" : ""} onClick={() => setCategory(c)}>{c}</button>)}</div>
+      <div className="catalog-toolbar"><span>عرض <b>{visible.length}</b> منتجات</span><label>ترتيب حسب <select defaultValue="recommended"><option value="recommended">الأكثر ملاءمة</option><option value="price-low">السعر: الأقل أولاً</option><option value="price-high">السعر: الأعلى أولاً</option></select></label></div><div className="filters">{["الكل", "قرطاسية", "ألعاب أطفال", "مستلزمات مناسبات"].map(c => <button key={c} className={category === c ? "selected" : ""} onClick={() => setCategory(c)}>{c}</button>)}</div>
       <div className="product-grid">
         {visible.map(p => <article className="product-card" key={p.id} onClick={() => setSelectedProduct(p)} role="button" tabIndex={0} onKeyDown={e => { if (e.key === "Enter") setSelectedProduct(p); }}>
           <div className={"product-art art-" + p.id}>{p.tag && <span className="tag">{p.tag}</span>}<img src={p.image} alt={p.name} loading="lazy"/></div>
